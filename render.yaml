@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: yenisehar-xidmetleri
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /muraciet
+    envVars:
+      - key: OpenAI_API_KEY
+        sync: false
+      - key: OpenAI_MODEL
+        sync: false
+      - key: STAFF_USERNAME
+        sync: false
+      - key: STAFF_PASSWORD
+        sync: false

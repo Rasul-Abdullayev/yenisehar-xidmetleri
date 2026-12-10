@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Müraciət lövhəsi{% endblock %}
+{% block content %}
+  <section class="hero">
+    <div class="hero-copy">
+      <h1>Müraciət lövhəsi</h1>
+      <p>Şöbələr üzrə açıq müraciətlərin cari vəziyyəti.</p>
+    </div>
+    <span class="hero-symbol">{{ icon('assignment') }}</span>
+  </section>
+
+  <div class="panel board-tools">
+    <form method="get" action="/lovhe" class="filter">
+      <label for="department">Şöbə</label>
+      <select id="department" name="department">
+        <option value="">Bütün şöbələr</option>
+        {% for department in departments %}
+          <option value="{{ department.id }}"{% if selected == department.id %} selected{% endif %}>{{ department.ad }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="button secondary">{{ icon('tune') }} Süz</button>
+    </form>
+    <p class="board-count"><strong>{{ complaint_count }}</strong> açıq müraciət</p>
+  </div>
+
+  <div class="board">
+    {% set status_colors = {'Yeni': 'new', 'Təyin edildi': 'assigned', 'İcrada': 'active', 'Gözləmədə': 'waiting'} %}
+    {% for status, complaints in groups.items() %}
+      <section class="column" aria-labelledby="status-{{ loop.index }}">
+        <header class="column-heading">
+          <span class="status-dot {{ status_colors.get(status, '') }}"></span>
+          <h2 id="status-{{ loop.index }}">{{ status }}</h2>
+          <span class="column-count">{{ complaints|length }}</span>
+        </header>
+        {% if not complaints %}
+          <div class="empty">{{ icon('inbox') }} <p>Bu statusda müraciət yoxdur.</p></div>
+        {% endif %}
+        {% for complaint in complaints %}
+          {% set priority = {'yüksək': 'high', 'orta': 'medium', 'aşağı': 'low'} %}
+          <article class="ticket">
+            <div class="ticket-top"><span class="tracking">{{ complaint.tracking_no }}</span>
+              {% if complaint.urgency %}<span class="priority {{ priority.get(complaint.urgency, '') }}">{{ complaint.urgency|capitalize }}</span>{% endif %}
+            </div>
+            <h3>{{ complaint.category or 'Müraciət' }}</h3>
+            <p>{{ complaint.department or 'Şöbə təyin edilməyib' }}</p>
+            <dl>
+              <div><dt>Küçə</dt><dd>{{ complaint.street or '—' }}</dd></div>
+              <div><dt>Son icra tarixi</dt><dd>{{ complaint.deadline|display_date }}</dd></div>
+            </dl>
+            {% if complaint.analysis_count is not none %}
+              <p class="analysis-badge">Analiz · {{ complaint.analysis_count }} tapıntı</p>
+            {% endif %}
+            {% set journal_url = url_for('board_complaint', tracking=complaint.tracking_no) %}
+            <a class="ticket-link" href="{{ journal_url.include_query_params(department=selected) if selected else journal_url }}">Agent jurnalına bax {{ icon('arrow_forward') }}</a>
+          </article>
+        {% endfor %}
+      </section>
+    {% endfor %}
+  </div>
+  {% if merged %}
+    <section class="panel progress-panel merged-analysis" aria-labelledby="merged-analysis-title">
+      <div class="progress-heading"><h2 id="merged-analysis-title">Birləşdirilmiş müraciətlərin analizi</h2></div>
+      <ul>
+        {% for complaint in merged %}
+          {% set journal_url = url_for('board_complaint', tracking=complaint.tracking_no) %}
+          <li>
+            <a href="{{ journal_url.include_query_params(department=selected) if selected else journal_url }}">{{ complaint.tracking_no }}</a>
+            <span>{{ complaint.category }} · {{ complaint.street }} · {{ complaint.analysis_count }} tapıntı</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+{% endblock %}

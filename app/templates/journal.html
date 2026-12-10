@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Agent jurnalı{% endblock %}
+{% block content %}
+  <a class="back-link" href="{{ back_url }}">← Lövhəyə qayıt</a>
+  <section class="hero">
+    <div class="hero-copy">
+      <h1>Agent jurnalı</h1>
+      <p class="tracking-reference">{{ complaint.tracking_no }} · {{ complaint.category or 'Müraciət' }}</p>
+    </div>
+    <span class="hero-symbol">{{ icon('assignment') }}</span>
+  </section>
+  {% if analysis %}
+    {% set result = analysis.decision %}
+    <section class="panel progress-panel analysis-panel" aria-labelledby="analysis-title">
+      <div class="progress-heading">
+        <h2 id="analysis-title">Analiz</h2>
+        <p>{{ result.analysis_result }}</p>
+      </div>
+      {% for item in result.findings %}
+        <article class="analysis-finding">
+          <header>
+            <h3>{{ item.kind }}</h3>
+            <span class="priority {{ {'aşağı': 'low', 'orta': 'medium', 'yüksək': 'high'}[item.risk] }}">{{ item.risk|capitalize }} risk</span>
+          </header>
+          <dl>
+            <div><dt>Sübut</dt><dd><ul>
+              {% for source in item.evidence %}
+                <li><strong><code>{{ source.table }}</code> · {{ source.number }}</strong> · {{ source.detail }}</li>
+              {% endfor %}
+            </ul></dd></div>
+            <div><dt>Tövsiyə</dt><dd>{{ item.recommendation }}</dd></div>
+          </dl>
+        </article>
+      {% endfor %}
+      {% if result.skipped_checks %}
+        <div class="analysis-limitations">
+          <h3>Tamamlanmayan yoxlamalar</h3>
+          <ul>{% for note in result.skipped_checks %}<li>{{ note }}</li>{% endfor %}</ul>
+        </div>
+      {% endif %}
+    </section>
+  {% endif %}
+  <section class="panel progress-panel journal-panel" aria-labelledby="journal-title">
+    <div class="progress-heading"><h2 id="journal-title">Agent qərarları</h2></div>
+    {% if logs %}
+      <ol class="journal-list">
+        {% for log in logs %}
+          {% set decision = log.decision %}
+          <li class="journal-entry">
+            <header>
+              <div><h3>{{ agent_names.get(log.agent, log.agent) }}</h3><time datetime="{{ log.created_at }}">{{ log.created_at|display_date }}</time></div>
+              {% if log.duration_seconds is not none %}<span class="duration">{{ '%.2f'|format(log.duration_seconds) }} san</span>{% endif %}
+            </header>
+            <dl>
+              <div><dt>Qərar</dt>
+                <dd>
+                  {% if decision.error %}Emal dayandı
+                  {% elif log.agent == 'qebul' and decision.street_id is none %}Ünvanı dəqiqləşdirin
+                  {% elif log.agent == 'teyinat' %}{{ decision.status }} · {{ decision.sla_hours }} saat SLA
+                  {% elif decision.summary %}{{ decision.summary }}
+                  {% elif decision.final %}{{ decision.final.category }} · {{ decision.final.urgency }} təcililik
+                  {% elif decision.category %}{{ decision.category }} · {{ decision.urgency }} təcililik
+                  {% else %}Tamamlandı{% endif %}
+                </dd>
+              </div>
+              {% if decision.reason or decision.error %}<div><dt>Səbəb</dt><dd>{{ decision.reason or decision.error }}</dd></div>{% endif %}
+              {% if decision.facts or decision.rule_details %}
+                <div><dt>Baza faktları</dt><dd>
+                  <ul>{% for fact in (decision.facts or []) + (decision.rule_details or []) %}<li>{{ fact }}</li>{% endfor %}</ul>
+                </dd></div>
+              {% endif %}
+            </dl>
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p class="empty">Bu müraciət üçün agent jurnalı yoxdur.</p>
+    {% endif %}
+  </section>
+{% endblock %}

@@ -1,0 +1,7 @@
+fastapi==0.166.0
+uvicorn==0.56.0
+Jinja2==3.1.6
+python-multipart==0.0.34
+openai==3.66.0
+pydantic==2.14.4
+python-dotenv==1.2.4

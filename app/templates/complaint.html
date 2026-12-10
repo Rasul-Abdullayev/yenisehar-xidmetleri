@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}Yeni müraciət{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='/complaint.js') }}" defer></script>{% endblock %}
+{% block content %}
+  <section class="hero">
+    <div class="hero-copy">
+      <h1>Yeni müraciət</h1>
+      <p>Şəhər xidmətləri ilə bağlı problemi bizə bildirin.</p>
+    </div>
+    <span class="hero-symbol">{{ icon('location_on') }}</span>
+  </section>
+
+  {% macro field_error(field) %}
+    {% if errors.get(field) %}<p class="field-error" id="{{ field }}-error">{{ errors[field] }}</p>{% endif %}
+  {% endmacro %}
+  {% macro validation_attributes(field) %}
+    {% if errors.get(field) %} aria-invalid="true" aria-describedby="{{ field }}-error"{% endif %}
+  {% endmacro %}
+
+  <div class="form-layout">
+    <section class="panel form-panel" aria-labelledby="form-heading">
+      <div class="panel-heading">
+        <span class="section-icon">{{ icon('description') }}</span>
+        <div><h2 id="form-heading">Müraciət məlumatları</h2><p>Küçəni seçin və ya təsvirə yazın.</p></div>
+      </div>
+      {% if errors %}<p class="form-error" role="alert">{{ errors.get('service') or 'İşarələnmiş sahələri yoxlayın.' }}</p>{% endif %}
+      <form method="post" action="/muraciet">
+        <div class="field">
+          <label for="category">Kateqoriya (istəyə bağlı)</label>
+          <select id="category" name="category"{{ validation_attributes('category') }}>
+            <option value="">Kateqoriyanı agent müəyyən etsin</option>
+            {% for item in categories %}
+              <option value="{{ item.kod }}" data-department="{{ departments.get(item.sobe_id, '—') }}"
+                {% if values.get('category') == item.kod %}selected{% endif %}>{{ item.ad }}</option>
+            {% endfor %}
+          </select>
+          {{ field_error('category') }}
+        </div>
+        <div class="address-grid">
+          <div class="field">
+            <label for="district">Rayon</label>
+            <select id="district" name="district"{{ validation_attributes('district') }}>
+              <option value="">Rayonu seçin</option>
+              {% for id, name in districts.items() %}
+                <option value="{{ id }}"{% if values.get('district') == id|string %} selected{% endif %}>{{ name }}</option>
+              {% endfor %}
+            </select>
+            {{ field_error('district') }}
+          </div>
+          <div class="field">
+            <label for="street">Küçə</label>
+            <select id="street" name="street"{{ validation_attributes('street') }}>
+              <option value="">Küçəni seçin</option>
+              {% for item in streets %}
+                <option value="{{ item.id }}" data-district="{{ item.rayon_id }}"{% if values.get('street') == item.id|string %} selected{% endif %}>{{ item.ad }} ({{ item.rayon }})</option>
+              {% endfor %}
+            </select>
+            {{ field_error('street') }}
+          </div>
+        </div>
+        <div class="field">
+          <label for="phone">Qeydiyyat telefonu (istəyə bağlı)</label>
+          <input type="tel" id="phone" name="phone" autocomplete="tel" maxlength="30"
+                 placeholder="+994 XX XXX XX XX" value="{{ values.get('phone', '') }}"{{ validation_attributes('phone') }}>
+          {{ field_error('phone') }}
+        </div>
+        <div class="field">
+          <label for="description">Problemin təsviri</label>
+          <textarea required id="description" name="description" rows="5" minlength="10" maxlength="1000" placeholder="Nə baş verib? Mümkünsə, bina nömrəsini və problemin nə vaxt başladığını yazın."{% if errors.get('description') %} aria-invalid="true" aria-describedby="description-error description-limit"{% else %} aria-describedby="description-limit"{% endif %}>{{ values.get('description', '') }}</textarea>
+          <div class="field-note"><span id="description-limit">10–1000 simvol</span><span id="description-count" aria-hidden="true" hidden></span></div>
+          {{ field_error('description') }}
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="button">{{ icon('send') }} Müraciəti göndər</button>
+        </div>
+      </form>
+    </section>
+
+    <aside class="side-panels" aria-label="Müraciət haqqında">
+      <section class="panel side-card">
+        <span class="section-icon">{{ icon('apartment') }}</span>
+        <h2>Kateqoriya üzrə şöbə</h2>
+        <p id="department-preview" aria-live="polite">Məsul şöbə müraciətin təsviri yoxlanıldıqdan sonra müəyyən olunur.</p>
+      </section>
+      <section class="panel side-card">
+        <span class="section-icon">{{ icon('confirmation_number') }}</span>
+        <h2>İzləmə nömrəsi</h2>
+        <p>Formanı göndərdikdən sonra açılan səhifədə müraciətin gedişatını və rəsmi cavabı görə bilərsiniz.</p>
+      </section>
+    </aside>
+  </div>
+{% endblock %}

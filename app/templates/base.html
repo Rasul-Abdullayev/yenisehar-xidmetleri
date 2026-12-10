@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · Yenişəhər Xidmətləri Mərkəzi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&amp;icon_names=apartment,arrow_forward,assignment,check_circle,confirmation_number,description,inbox,location_on,send,tune&amp;display=block">
+  <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}">
+  {% block scripts %}{% endblock %}
+</head>
+<body>
+  {% macro icon(name) %}<span class="material-symbols-outlined" aria-hidden="true">{{ name }}</span>{% endmacro %}
+  <a class="skip-link" href="#main">Əsas məzmuna keç</a>
+  <header class="site-header">
+    <div class="header-inner shell">
+      <a href="/muraciet" class="brand">
+        <span class="brand-mark">{{ icon('apartment') }}</span>
+        <span><strong>Yenişəhər</strong><small>Xidmətləri Mərkəzi</small></span>
+      </a>
+      <nav aria-label="Əsas menyu">
+        <a href="/muraciet"{% if page == 'complaint' %} aria-current="page"{% endif %}>{{ icon('description') }} Müraciət et</a>
+        <a href="/lovhe"{% if page == 'board' %} aria-current="page"{% endif %}>{{ icon('assignment') }} Müraciət lövhəsi</a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell main" id="main">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <div class="shell">Yenişəhər Xidmətləri Mərkəzi</div>
+  </footer>
+</body>
+</html>

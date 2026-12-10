@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+/yenisehar-data-main.zip
+/yenisehar-data-main/yenisehar_data/csv.zip
+/yenisehar-data-main/yenisehar_data/yenisehar.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.seed.tmp

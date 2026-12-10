@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Müraciəti izlə{% endblock %}
+{% block scripts %}
+  {% if running %}
+    <script src="{{ url_for('static', path='/tracking.js') }}" defer></script>
+    <noscript><meta http-equiv="refresh" content="2"></noscript>
+  {% endif %}
+{% endblock %}
+{% block content %}
+  <section class="hero">
+    <div class="hero-copy">
+      <h1>Müraciəti izlə</h1>
+      <p class="tracking-reference">{{ tracking }}</p>
+    </div>
+    <span class="hero-symbol">{{ icon('confirmation_number') }}</span>
+  </section>
+  {% include '_tracking_progress.html' %}
+{% endblock %}

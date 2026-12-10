@@ -1,0 +1,57 @@
+<div class="tracking-layout" id="tracking-state" data-running="{{ 'true' if running else 'false' }}">
+  <section class="panel progress-panel" aria-labelledby="progress-title" aria-live="polite">
+    <div class="progress-heading">
+      <h2 id="progress-title">Müraciətin gedişatı</h2>
+      {% if running %}<p>{{ 'Növbədədir' if state == 'queued' else 'Agentlər müraciəti emal edir' }}</p>{% endif %}
+    </div>
+    <ol class="progress-list">
+      {% for step in steps %}
+        <li class="progress-step step-{{ step.outcome }}">
+          <span class="step-mark" aria-hidden="true">{{ '✓' if step.outcome == 'done' else '!' if step.outcome in ['failed', 'address'] else '·' }}</span>
+          <div>
+            <h3>{{ step.name }}</h3>
+            <p>
+              {% if step.outcome == 'done' %}{{ step.summary or 'Tamamlandı' }}
+              {% elif step.outcome == 'failed' %}Emal dayandı
+              {% elif step.outcome == 'address' %}Ünvan tələb olunur
+              {% else %}Gözləyir{% endif %}
+            </p>
+          </div>
+        </li>
+      {% endfor %}
+    </ol>
+  </section>
+
+  {% if state == 'address_required' %}
+    <section class="panel progress-panel address-clarification" aria-labelledby="address-title">
+      <h2 id="address-title">Ünvanı dəqiqləşdirin</h2>
+      <p>Küçənin adını yazın. Təsvir və izləmə nömrəsi saxlanılıb.</p>
+      <form method="post" action="{{ url_for('clarify_address', tracking=tracking) }}">
+        <div class="field">
+          <label for="clarification">Küçə və bina nömrəsi</label>
+          <input name="address" id="clarification" required minlength="2" maxlength="250"
+                 placeholder="Məsələn, Dəniz küçəsi, 12"{% if address_error %} aria-invalid="true" aria-describedby="clarification-error"{% endif %}>
+          {% if address_error %}<p class="field-error" id="clarification-error" role="alert">{{ address_error }}</p>{% endif %}
+        </div>
+        <button class="button" type="submit">Ünvanı göndər</button>
+      </form>
+    </section>
+  {% elif state == 'failed' %}
+    <section class="panel progress-panel" role="status">
+      <h2>Müraciət emal edilə bilmədi</h2>
+      <p>Bir qədər sonra <a href="/muraciet">formadan yenidən göndərin</a>.</p>
+    </section>
+  {% elif receipt %}
+    <section class="panel progress-panel tracking-receipt" aria-labelledby="receipt-title">
+      <div class="progress-heading"><h2 id="receipt-title">Müraciətiniz qəbul olundu</h2></div>
+      {% if receipt.reply %}<p class="official-reply">{{ receipt.reply }}</p>{% endif %}
+      <dl class="complaint-facts">
+        <div><dt>İzləmə nömrəsi</dt><dd>{{ receipt.tracking_no }}</dd></div>
+        <div><dt>Məsul şöbə</dt><dd>{{ receipt.department or 'Təyin edilməyib' }}</dd></div>
+        <div><dt>İcraçı</dt><dd>{{ receipt.employee or 'Təyin edilməyib' }}</dd></div>
+        <div><dt>Son tarix</dt><dd>{{ receipt.deadline|display_date }}</dd></div>
+        <div><dt>Status</dt><dd>{{ receipt.status }}</dd></div>
+      </dl>
+    </section>
+  {% endif %}
+</div>
